@@ -44,8 +44,8 @@ nap() { source $script_path/s3regru/key
 }
 	
 
-alias repo_h='source $script_path/s3_bp.key && restic -r $bp_app_path/home --password-file $script_path/s3regru/pwd'
-alias repo_j='source $script_path/s3_bp.key && restic -r $bp_app_path/job --password-file $script_path/s3regru/pwd'
+alias repo_h='source $script_path/s3regru/key && restic -r $bp_app_path/home --password-file $script_path/s3regru/pwd'
+alias repo_j='source $script_path/s3regru/key && restic -r $bp_app_path/job --password-file $script_path/s3regru/pwd'
 
 
 # alias log_h='less +G $bp_app_path/bkp_app_h.log'
