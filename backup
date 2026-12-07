@@ -110,6 +110,10 @@ bp_vm() {
 alias do_data='restic -r $bp_data/data_repo --password-file $script_path/home-bkp-repo.pwd'
 alias foget_data='restic -r /$bp_data/data_repo --password-file $script_path/home-bkp-repo.pwd forget --keep-last 20 --prune'
 
+# snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
+alias do_job='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd'
+alias forget_job='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd forget --keep-last 20 --prune'
+
 # ................................  JOB  ................................... 
 
 diryk_bkp=/mnt/data/y-dk/dbs/bkp
