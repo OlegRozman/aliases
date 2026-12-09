@@ -118,16 +118,13 @@ alias forget_home='restic -r $diryk_bkp/home --password-file $script_path/ydisk/
 
 diryk_bkp=/mnt/data/y-dk/dbs/bkp
 
-bp_job() {
-   yandex-disk stop &&
-   restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd --verbose backup --files-from $diryk_bkp/job/list_bp.txt --exclude-caches --exclude-file $diryk_bkp/job/excludes.txt &&
-   yandex-disk start
-}
-
-# добавить /home/cs/.config/libvirt - сохранённые состояния машин
-#   ???   alias rsync_vmj='rsync -avzh --delete-after /mnt/vm/gnome-boxes ...../vm'
-
 # snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
-alias do_job='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd'
-alias forget_job='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd forget --keep-last 20 --prune'
+alias do_work='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd'
+alias forget_work='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd forget --keep-last 20 --prune'
 
+# ............................... S3 yandex
+
+repo_s3y=s3:https://storage.yandexcloud.net/bkp12/backup/
+
+alias repo_s3y_h='source $script_path/s3yandex/key && restic -r $repo_s3y/home --password-file $script_path/s3yandex/pwd'
+alias repo_s3y_w='source $script_path/s3yandex/key && restic -r $repo_s3y/work --password-file $script_path/s3yandex/pwd'
