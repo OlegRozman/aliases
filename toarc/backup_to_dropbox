@@ -1,0 +1,42 @@
+
+# ................................ Dropbox
+
+dir_bkp=/home/cs/Dropbox/bkp
+
+alias kdx='sh $script_path/dropbox/spt.sh'
+
+kdx_ync() {
+    if [ -f "$script_path/home.flag" ]; then   # home.flag - флага хоста
+       restic -r $dir_bkp/appj --password-file $script_path/dropbox/pwd restore latest:/home/cs/app --exclude-file $script_path/exclude.lst --delete --target /home/cs/app
+    elif [ -f "$script_path/work.flag" ]; then
+       restic -r $dir_bkp/apph --password-file $script_path/dropbox/pwd restore latest:/home/cs/app --exclude-file $script_path/exclude.lst --delete --target /home/cs/app
+    fi
+}
+
+kdx_nap() {
+    echo &&
+    if pgrep -x dropbox >/dev/null; then
+        echo "      DROPBOX STATUS" && echo &&      
+        dropbox status
+    else
+        echo "DROPBOX НЕ ЗАПУЩЕН. ЗАПУСКАЮ..."
+        dropbox start
+    fi &&
+    echo && echo "------------------------------------------------" && 
+    echo && echo  "      HOME REPO" && \
+    restic -r $dir_bkp/apph --password-file $script_path/dropbox/pwd snapshots | grep -E '^[0-9a-f]{8}  [0-9]{4}-' | awk '{print $1, $2, $3}' | tail -n 3 &&
+    echo && echo "\n      JOB REPO" && \
+    restic -r $dir_bkp/appj --password-file $script_path/dropbox/pwd snapshots | grep -E '^[0-9a-f]{8}  [0-9]{4}-' | awk '{print $1, $2, $3}' | tail -n 3
+}
+
+
+alias dx_repo_h='restic -r $dir_bkp/apph --password-file $script_path/dropbox/pwd'
+alias dx_repo_j='restic -r $dir_bkp/appj --password-file $script_path/dropbox/pwd'
+
+# snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
+alias dx_log_h='less +G $dir_bkp/bkp_app_h.log'
+alias dx_log_j='less +G $dir_bkp/bkp_app_j.log'
+
+
+# find . -mtime 0 - показать измененые файлы за последние сутки
+

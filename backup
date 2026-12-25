@@ -9,23 +9,18 @@ sys_bp() { sys_bp_path=/mnt/data/y-dk/dbs/bkp/os
 		   fi
            # T0 - все потоки использовать, 5 - сжатие (по-умолчанию 3, максимум 19)
            # эти параметры исключают появление окна с запросом пароля
-           sudo tar -cf - /mnt/backup/timeshift | zstd -T0 -5 | gpg --batch --yes --pinentry-mode loopback --passphrase-file ~/sys/script/s3_bp.key -c -o $sys_bp_path/osj_bp.tar.zst.gpg }
+           sudo tar -cf - /mnt/backup/timeshift | zstd -T0 -5 | gpg --batch --yes --pinentry-mode loopback --passphrase-file ~/sys/script/os_bp/pwd -c -o $sys_bp_path/osj_bp.tar.zst.gpg }
 
 
-# ................................  KNOWBASE  ................................ 
+# ................................  KNOWBASE S3 REGRU ................................ 
 
 script_path=/home/cs/sys/script
 bp_app_path=s3:https://s3.regru.cloud/backup/backup/app
 
-dir_bkp=/home/cs/Dropbox/bkp
-
 alias diff_pwd='diff -r . ~/app'
 alias diff_latest='diff -r ~/sys/restic/snapshots/latest/home/cs/app ~/app'
 
-
-# ................................ S3
-
-alias bp_kb='bash $script_path/s3regru/spt.sh'
+alias kbp='bash $script_path/s3regru/spt.sh'
 
 ync() {
 	source $script_path/s3regru/key
@@ -44,87 +39,48 @@ nap() { source $script_path/s3regru/key
 }
 	
 
-alias repo_h='source $script_path/s3regru/key && restic -r $bp_app_path/home --password-file $script_path/s3regru/pwd'
-alias repo_j='source $script_path/s3regru/key && restic -r $bp_app_path/job --password-file $script_path/s3regru/pwd'
+alias krepoh='source $script_path/s3regru/key && restic -r $bp_app_path/home --password-file $script_path/s3regru/pwd'
+alias krepow='source $script_path/s3regru/key && restic -r $bp_app_path/job --password-file $script_path/s3regru/pwd'
 
 
-# alias log_h='less +G $bp_app_path/bkp_app_h.log'
-# alias log_j='less +G $bp_app_path/bkp_app_j.log'
-# find . -mtime 0 - показать измененые файлы за последние сутки
 
-
-# ................................ Dropbox
-
-alias dx_bp_kb='sh $script_path/dropbox/spt.sh'
-
-dx_ync() {
-    if [ -f "$script_path/home.flag" ]; then   # home.flag - флага хоста
-       restic -r $dir_bkp/appj --password-file $script_path/dropbox/pwd restore latest:/home/cs/app --exclude-file $script_path/exclude.lst --delete --target /home/cs/app
-    elif [ -f "$script_path/work.flag" ]; then
-       restic -r $dir_bkp/apph --password-file $script_path/dropbox/pwd restore latest:/home/cs/app --exclude-file $script_path/exclude.lst --delete --target /home/cs/app
-    fi
-}
-
-dx_nap() {
-    echo &&
-    if pgrep -x dropbox >/dev/null; then
-        echo "      DROPBOX STATUS" && echo &&      
-        dropbox status
-    else
-        echo "DROPBOX НЕ ЗАПУЩЕН. ЗАПУСКАЮ..."
-        dropbox start
-    fi &&
-    echo && echo "------------------------------------------------" && 
-    echo && echo  "      HOME REPO" && \
-    restic -r $dir_bkp/apph --password-file $script_path/dropbox/pwd snapshots | grep -E '^[0-9a-f]{8}  [0-9]{4}-' | awk '{print $1, $2, $3}' | tail -n 3 &&
-    echo && echo "\n      JOB REPO" && \
-    restic -r $dir_bkp/appj --password-file $script_path/dropbox/pwd snapshots | grep -E '^[0-9a-f]{8}  [0-9]{4}-' | awk '{print $1, $2, $3}' | tail -n 3
-}
-
-
-alias dx_repo_h='restic -r $dir_bkp/apph --password-file $script_path/dropbox/pwd'
-alias dx_repo_j='restic -r $dir_bkp/appj --password-file $script_path/dropbox/pwd'
-
-# snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
-alias dx_log_h='less +G $dir_bkp/bkp_app_h.log'
-alias dx_log_j='less +G $dir_bkp/bkp_app_j.log'
-
-
-# find . -mtime 0 - показать измененые файлы за последние сутки
-
-
-# ................................  HOME  ................................ 
+# ................................  HOME HDD  ................................ 
 
 bp_torrent=/mnt/ext2Tb/bp_torrent
 bp_data=/mnt/ext2Tb/bp_data
 
-alias bp_data='restic -r $bp_data/data_repo --password-file $script_path/home-bkp-repo.pwd --verbose backup --files-from $bp_data/list_bp.txt --exclude-caches --exclude-file $bp_data/excludes.txt'
-alias bp_torr='rsync -avh --delete --log-file=$bp_torrent/rsync.log --exclude-from=$bp_torrent/excludes.txt /mnt/torrent $bp_torrent'
+alias databp='restic -r $bp_data/data_repo --password-file $script_path/home-bkp-repo.pwd --verbose backup --files-from $bp_data/list_bp.txt --exclude-caches --exclude-file $bp_data/excludes.txt'
+alias torrbp='rsync -avh --delete --log-file=$bp_torrent/rsync.log --exclude-from=$bp_torrent/excludes.txt /mnt/torrent $bp_torrent'
 
-bp_vm() { 
+vmbp() { 
     # rm -rf /mnt/ext_1Tb_25/bp_vm/* &&
     rsync -avh --delete --log-file=/mnt/ext_1Tb_25/bp_vm/rsync.log /mnt/vm/vm/ /mnt/ext_1Tb_25/bp_vm/
 }
 
 # snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
-alias do_data='restic -r $bp_data/data_repo --password-file $script_path/home-bkp-repo.pwd'
-alias foget_data='restic -r /$bp_data/data_repo --password-file $script_path/home-bkp-repo.pwd forget --keep-last 20 --prune'
+alias datarepo='restic -r $bp_data/data_repo --password-file $script_path/home-bkp-repo.pwd'
+alias datarepoforget='restic -r /$bp_data/data_repo --password-file $script_path/home-bkp-repo.pwd forget --keep-last 20 --prune'
+
+
+
+# ................................ S3 YANDEX ................................... 
+
+repo_s3y=s3:https://storage.yandexcloud.net/bkp12/backup/
 
 # snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
-alias do_home='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd'
-alias forget_home='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd forget --keep-last 20 --prune'
+alias hrepos3y='source $script_path/s3yandex/key && restic -r $repo_s3y/home --password-file $script_path/s3yandex/pwd'
+alias wrepos3y='source $script_path/s3yandex/key && restic -r $repo_s3y/work --password-file $script_path/s3yandex/pwd'
 
-# ................................  JOB  ................................... 
+
+# ................................. YK ........................................
 
 diryk_bkp=/mnt/data/y-dk/dbs/bkp
 
 # snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
-alias do_work='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd'
-alias forget_work='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd forget --keep-last 20 --prune'
+alias hrepoyk='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd'
+alias hrepoykforget='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd forget --keep-last 20 --prune'
 
-# ............................... S3 yandex
+# snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
+alias wrepoyk='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd'
+alias wrepoykforget='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd forget --keep-last 20 --prune'
 
-repo_s3y=s3:https://storage.yandexcloud.net/bkp12/backup/
-
-alias repo_s3y_h='source $script_path/s3yandex/key && restic -r $repo_s3y/home --password-file $script_path/s3yandex/pwd'
-alias repo_s3y_w='source $script_path/s3yandex/key && restic -r $repo_s3y/work --password-file $script_path/s3yandex/pwd'
