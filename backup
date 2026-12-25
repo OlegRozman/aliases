@@ -77,10 +77,10 @@ alias wrepos3y='source $script_path/s3yandex/key && restic -r $repo_s3y/work --p
 diryk_bkp=/mnt/data/y-dk/dbs/bkp
 
 # snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
-alias hrepoyk='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd'
-alias hrepoykforget='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd forget --keep-last 20 --prune'
+alias hrepoyk='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd_h'
+alias hrepoykforget='restic -r $diryk_bkp/home --password-file $script_path/ydisk/pwd_h forget --keep-last 20 --prune'
 
 # snapshots, unlock, check, prune, mount ~/restic, forget id_snap, forget --keep-last 5 --prune, forget --keep-daily 240 --prune (оставляет только последние снапшоты для каждого из 240 дней)
-alias wrepoyk='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd'
-alias wrepoykforget='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd forget --keep-last 20 --prune'
+alias wrepoyk='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd_w'
+alias wrepoykforget='restic -r $diryk_bkp/job --password-file $script_path/ydisk/pwd_w forget --keep-last 20 --prune'
 
